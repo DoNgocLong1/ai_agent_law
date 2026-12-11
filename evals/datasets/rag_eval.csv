@@ -1,0 +1,4 @@
+id,question,expected_source,expected_article,category
+1,Người lao động làm việc bao lâu thì được trợ cấp thôi việc?,Bộ luật Lao động số 45_2019_QH14.pdf,Điều 46,normal
+2,Thời gian thử việc tối đa là bao nhiêu ngày?,Bộ luật Lao động số 45_2019_QH14.pdf,Điều 25,normal
+3,Giá vàng hôm nay bao nhiêu?,,,out_of_scope

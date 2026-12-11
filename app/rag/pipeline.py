@@ -1,0 +1,31 @@
+"""Workflow: viết lại câu hỏi → tìm → trả lời."""
+from collections.abc import AsyncIterator
+from functools import lru_cache
+
+from app.config import get_settings
+from app.llm.client import LLMClient
+from app.rag.generator import Generator
+from app.rag.retriever import Retriever
+from app.safety.pii import mask_pii
+
+
+class Pipeline:
+    def __init__(self, retriever: Retriever, generator: Generator):
+        self.retriever = retriever
+        self.generator = generator
+
+    def rewrite(self, question: str) -> str:
+        # TODO: dùng LLM viết lại câu hỏi (bổ sung ngữ cảnh hội thoại, chuẩn hóa thuật ngữ)
+        return question.strip()
+
+    async def stream(self, question: str) -> AsyncIterator[str]:
+        question = mask_pii(question)
+        chunks = self.retriever.search(self.rewrite(question))
+        async for text in self.generator.stream(question, chunks):
+            yield text
+
+
+@lru_cache
+def get_pipeline() -> Pipeline:
+    settings = get_settings()
+    return Pipeline(Retriever(settings), Generator(LLMClient(settings)))

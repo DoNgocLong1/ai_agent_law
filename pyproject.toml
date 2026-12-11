@@ -1,7 +1,7 @@
 [project]
 name = "ai-agent-law"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI agent tư vấn luật lao động Việt Nam (RAG + tools)"
 readme = "README.md"
 authors = [
     { name = "Long Do Ngoc", email = "longdn16@fpt.com" }
@@ -12,6 +12,7 @@ dependencies = [
     "docling>=2.155.0",
     "fastapi[standard]>=0.165.0",
     "mcp[cli]>=2.3.0",
+    "pydantic-settings>=2.16.4",
     "pymupdf>=2.2",
     "python-dotenv>=1.2.4",
     "qdrant-client>=1.20.0",
@@ -20,12 +21,17 @@ dependencies = [
     "torchvision>=0.29.2",
 ]
 
-[project.scripts]
-ai-lab = "ai_lab:main"
+[tool.uv]
+package = false
 
-[build-system]
-requires = ["uv_build>=0.13.9,<0.14.0"]
-build-backend = "uv_build"
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]

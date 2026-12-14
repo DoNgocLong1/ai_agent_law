@@ -28,7 +28,7 @@ def main() -> None:
     embedder = SentenceTransformer(settings.embedding_model)
 
     if not client.collection_exists(settings.qdrant_collection):
-        dim = embedder.get_sentence_embedding_dimension()
+        dim = embedder.get_embedding_dimension()
         if dim is None:
             raise RuntimeError(f"Không xác định được số chiều của model {settings.embedding_model}")
         client.create_collection(

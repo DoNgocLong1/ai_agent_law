@@ -14,10 +14,6 @@ class Settings(BaseSettings):
     llm_timeout: float = 60.0
     llm_max_retries: int = 3
 
-    # Fallback khi Anthropic lỗi
-    ollama_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5:7b"
-
     # Vector DB
     qdrant_url: str = "http://localhost:6333"
     qdrant_collection: str = "luat_lao_dong"

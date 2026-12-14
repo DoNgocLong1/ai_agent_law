@@ -1,8 +1,9 @@
 """Tìm kiếm: vector + BM25, lọc văn bản còn hiệu lực, rerank."""
-from dataclasses import dataclass, field
-from functools import cached_property
 
-from app.config import Settings
+from dataclasses import dataclass, field
+from functools import cached_property, lru_cache
+
+from app.config import Settings, get_settings
 
 
 @dataclass
@@ -41,7 +42,11 @@ class Retriever:
             query=vector,
             limit=top_k * 4,  # lấy dư để rerank
             query_filter=models.Filter(
-                must=[models.FieldCondition(key="con_hieu_luc", match=models.MatchValue(value=True))]
+                must=[
+                    models.FieldCondition(
+                        key="con_hieu_luc", match=models.MatchValue(value=True)
+                    )
+                ]
             ),
             with_payload=True,
         ).points
@@ -59,3 +64,8 @@ class Retriever:
             )
         # TODO: trộn thêm kết quả BM25 (RRF) và rerank bằng cross-encoder
         return chunks[:top_k]
+
+
+@lru_cache
+def get_retriever():
+    return Retriever(get_settings())

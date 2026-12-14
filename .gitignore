@@ -9,3 +9,7 @@ wheels/
 # Virtual environments
 .venv
 .env
+
+# Dữ liệu local
+qdrant_storage/
+data/.ingest_state.json

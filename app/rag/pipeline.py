@@ -1,11 +1,12 @@
 """Workflow: viết lại câu hỏi → tìm → trả lời."""
+
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
 from app.config import get_settings
 from app.llm.client import LLMClient
 from app.rag.generator import Generator
-from app.rag.retriever import Retriever
+from app.rag.retriever import Retriever, get_retriever
 from app.safety.pii import mask_pii
 
 
@@ -28,4 +29,4 @@ class Pipeline:
 @lru_cache
 def get_pipeline() -> Pipeline:
     settings = get_settings()
-    return Pipeline(Retriever(settings), Generator(LLMClient(settings)))
+    return Pipeline(get_retriever(), Generator(LLMClient(settings)))

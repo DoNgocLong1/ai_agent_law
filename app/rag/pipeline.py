@@ -3,6 +3,9 @@
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
+from anthropic.types import Message, ParsedMessage, ToolParam
+from pydantic import BaseModel
+
 from app.config import get_settings
 from app.llm.client import LLMClient
 from app.rag.generator import Generator
@@ -24,6 +27,18 @@ class Pipeline:
         chunks = self.retriever.search(self.rewrite(question))
         async for text in self.generator.stream(question, chunks):
             yield text
+
+    async def create(self, question: str, tools: list[ToolParam]) -> Message:
+        question = mask_pii(question)
+        chunks = self.retriever.search(self.rewrite(question))
+        return await self.generator.create(question, chunks, tools)
+
+    async def parse[T: BaseModel](
+        self, question: str, tools: list[ToolParam], output_format: type[T]
+    ) -> ParsedMessage[T]:
+        question = mask_pii(question)
+        chunks = self.retriever.search(self.rewrite(question))
+        return await self.generator.parse(question, chunks, tools, output_format)
 
 
 @lru_cache

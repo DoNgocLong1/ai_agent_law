@@ -1,3 +1,5 @@
+import json
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -6,7 +8,7 @@ from app.rag.pipeline import get_pipeline
 
 class FakePipeline:
     async def stream(self, question: str):
-        for part in ["Theo ", "Điều 46 [1]"]:
+        for part in ["Theo ", "Điều 46 [1]:\n\n- ý một\n- ý hai"]:
             yield part
 
 
@@ -21,8 +23,13 @@ def test_ask_streams_sse():
     finally:
         app.dependency_overrides.clear()
     assert resp.headers["content-type"].startswith("text/event-stream")
-    assert "data: Theo \n\n" in resp.text
-    assert "event: done" in resp.text
+    assert resp.text.endswith("event: done\ndata: \n\n")
+    events = resp.text.split("\n\n")[:-2]
+    assert all(e.startswith("data: ") and "\n" not in e for e in events)
+    assert [json.loads(e.removeprefix("data: ")) for e in events] == [
+        "Theo ",
+        "Điều 46 [1]:\n\n- ý một\n- ý hai",
+    ]
 
 
 def test_feedback_validates_score():

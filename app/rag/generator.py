@@ -4,7 +4,7 @@ import re
 from collections.abc import AsyncIterator
 from pathlib import Path
 
-from anthropic.types import Message, ParsedMessage, ToolParam
+from anthropic.types import Message, MessageParam, ParsedMessage, ToolParam
 from pydantic import BaseModel
 
 from app.llm.client import LLMClient
@@ -35,10 +35,12 @@ class Generator:
         self.llm = llm
         self.system = load_prompt(prompt_name)
 
-    def stream(self, question: str, chunks: list[Chunk]) -> AsyncIterator[str]:
+    def stream(
+        self, question: str, chunks: list[Chunk], history: list[MessageParam]
+    ) -> AsyncIterator[str]:
         user = f"<nguon>\n{format_context(chunks)}\n</nguon>\n\nCâu hỏi: {question}"
         return self.llm.stream(
-            system=self.system, messages=[{"role": "user", "content": user}]
+            system=self.system, messages=[*history, {"role": "user", "content": user}]
         )
 
     async def create(

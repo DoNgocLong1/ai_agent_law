@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
-from anthropic.types import Message, ParsedMessage, ToolParam
+from anthropic.types import Message, MessageParam, ParsedMessage, ToolParam
 from pydantic import BaseModel
 
 from app.config import get_settings
@@ -22,10 +22,13 @@ class Pipeline:
         # TODO: dùng LLM viết lại câu hỏi (bổ sung ngữ cảnh hội thoại, chuẩn hóa thuật ngữ)
         return question.strip()
 
-    async def stream(self, question: str) -> AsyncIterator[str]:
+    async def stream(
+        self, question: str, history: list[MessageParam]
+    ) -> AsyncIterator[str]:
         question = mask_pii(question)
+        print(f"history: {history}")
         chunks = self.retriever.search(self.rewrite(question))
-        async for text in self.generator.stream(question, chunks):
+        async for text in self.generator.stream(question, chunks, history):
             yield text
 
     async def create(self, question: str, tools: list[ToolParam]) -> Message:

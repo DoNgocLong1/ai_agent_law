@@ -1,10 +1,9 @@
-from pydantic import BaseModel, Field
-
 from app.rag.pipeline import get_pipeline
+from pydantic import BaseModel, Field
 
 
 class SendReqest(BaseModel):
-    q: str = Field(description="Câu hỏi", max_length=1000)
+    question: str = Field(description="Câu hỏi", max_length=1000)
 
 
 class AnswerResponse(BaseModel):

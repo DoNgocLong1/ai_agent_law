@@ -1,4 +1,5 @@
 """Cấu hình đọc từ .env (pydantic-settings)."""
+
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -9,7 +10,7 @@ class Settings(BaseSettings):
 
     # LLM
     anthropic_api_key: str = ""
-    model: str = "claude-sonnet-5-5"
+    model: str = "claude-haiku-5-5"
     max_tokens: int = 2048
     llm_timeout: float = 60.0
     llm_max_retries: int = 3

@@ -1,9 +1,8 @@
 """Bọc Anthropic SDK: retry, timeout."""
 
 import logging
-from collections.abc import AsyncIterator
 
-from anthropic import AsyncAnthropic
+from anthropic import AsyncAnthropic, omit
 from anthropic.types import MessageParam, ParsedMessage, ToolParam
 from pydantic import BaseModel
 
@@ -67,18 +66,19 @@ class LLMClient:
         self._warn_if_truncated(resp.stop_reason, max_tokens)
         return resp
 
-    async def stream(
-        self, system: str, messages: list[MessageParam], max_tokens: int | None = None
-    ) -> AsyncIterator[str]:
+    def stream(
+        self,
+        system: str,
+        messages: list[MessageParam],
+        max_tokens: int | None = None,
+        tools: list[ToolParam] | None = None,
+    ):
         """Dùng khi cần stream câu trả lời từ Claude (vd. /ask qua SSE)."""
         max_tokens = self._max_tokens(max_tokens)
-        async with self.client.messages.stream(
+        return self.client.messages.stream(
             model=self.settings.model,
             max_tokens=max_tokens,
             system=system,
             messages=messages,
-        ) as stream:
-            async for text in stream.text_stream:
-                yield text
-            final = await stream.get_final_message()
-            self._warn_if_truncated(final.stop_reason, max_tokens)
+            tools=tools or omit,
+        )

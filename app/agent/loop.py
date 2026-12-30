@@ -3,11 +3,11 @@ import json
 
 from anthropic.types import MessageParam, ToolResultBlockParam
 
-from app.agent.tools import calc_severance, search_docs
+from app.agent.tools import calc_overtime_pay, calc_severance, search_docs
 from app.config import Settings
 from app.llm.client import LLMClient
 
-TOOLS = {t.SPEC["name"]: t for t in (search_docs, calc_severance)}
+TOOLS = {t.SPEC["name"]: t for t in (search_docs, calc_severance, calc_overtime_pay)}
 
 
 class AgentLoop:

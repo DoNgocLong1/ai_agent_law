@@ -15,12 +15,12 @@ from anthropic.types import (
 )
 from pydantic import BaseModel
 
-from app.agent.tools import calc_severance, search_docs
+from app.agent.tools import calc_overtime_pay, calc_severance, search_docs
 from app.llm.client import LLMClient
 from app.rag.retriever import Chunk
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
-TOOLS = {t.SPEC["name"]: t for t in (search_docs, calc_severance)}
+TOOLS = {t.SPEC["name"]: t for t in (search_docs, calc_severance, calc_overtime_pay)}
 
 
 def load_prompt(name: str) -> str:

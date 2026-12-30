@@ -13,6 +13,7 @@ from app.llm.client import LLMClient
 from app.rag.generator import Generator, load_prompt
 from app.rag.retriever import Retriever, get_retriever
 from app.safety.pii import mask_pii
+from app.services.sources import Source, collect_sources
 
 logger = logging.getLogger(__name__)
 
@@ -55,11 +56,15 @@ class Pipeline:
 
     async def stream(
         self, question: str, history: list[MessageParam]
-    ) -> AsyncIterator[str]:
+    ) -> AsyncIterator[str | list[Source]]:
         question = mask_pii(question)
         chunks = self.retriever.search(await self.rewrite(question, history))
+        parts: list[str] = []
         async for text in self.generator.stream(question, chunks, history):
+            parts.append(text)
             yield text
+        if sources := collect_sources("".join(parts), chunks):
+            yield sources
 
     async def create(self, question: str, tools: list[ToolParam]) -> Message:
         question = mask_pii(question)

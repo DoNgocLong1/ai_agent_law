@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = "https://cloud.langfuse.com"
+    # Dữ liệu gốc (dùng cho tải file nguồn)
+    data_dir: str = "data"
 
 
 @lru_cache
